@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Registration - College Event Registration Portal</title>
+    <meta name="description" content="Register for workshops, technical competitions, cultural festivals, and seminars at GM University.">
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="light-mode">
+    <!-- Loading Animation -->
+    <div id="loader" class="loader-container">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Navigation -->
+    <header class="no-print">
+        <nav class="navbar">
+            <div class="logo">
+                <i class="fa-solid fa-graduation-cap"></i>
+                <span>Event Registration</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#events">Events</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+            <div class="nav-actions">
+                <button id="theme-toggle" class="icon-btn" aria-label="Toggle Dark Mode">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+                <button class="hamburger" id="hamburger" aria-label="Toggle Menu">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero no-print">
+        <div class="hero-content">
+            <h1 class="hero-title">Event Registration – Register for Exciting College Events</h1>
+            <p class="hero-subtitle">Participate in workshops, technical competitions, cultural festivals, and seminars organized by GM University.</p>
+            <div class="hero-buttons">
+                <a href="#events" class="btn btn-outline">Explore Events</a>
+            </div>
+            <div class="stats-container">
+                <div class="stat-card glass-card">
+                    <i class="fa-solid fa-calendar-check stat-icon"></i>
+                    <h3 class="stat-number" id="stat-total-events">0</h3>
+                    <p>Total Events</p>
+                </div>
+                <div class="stat-card glass-card">
+                    <i class="fa-solid fa-fire stat-icon"></i>
+                    <h3 class="stat-number" id="stat-upcoming-events">0</h3>
+                    <p>Upcoming Events</p>
+                </div>
+                <div class="stat-card glass-card">
+                    <i class="fa-solid fa-building stat-icon"></i>
+                    <h3 class="stat-number" id="stat-departments">0</h3>
+                    <p>Departments Participating</p>
+                </div>
+            </div>
+        </div>
+        <div class="hero-visuals">
+            <div class="countdown-card glass-card">
+                <h3>Next Big Event Starts In</h3>
+                <h4 id="next-event-name">AI & Data Science Workshop</h4>
+                <div class="countdown-timer" id="countdown">
+                    <div class="time-box"><span id="days">00</span><small>Days</small></div>
+                    <div class="time-box"><span id="hours">00</span><small>Hrs</small></div>
+                    <div class="time-box"><span id="mins">00</span><small>Min</small></div>
+                    <div class="time-box"><span id="secs">00</span><small>Sec</small></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Upcoming Events Section -->
+    <section id="events" class="section events-section no-print">
+        <div class="container">
+            <h2 class="section-title">Upcoming Events</h2>
+            <div class="filter-container">
+                <button class="filter-btn active" data-filter="all">All</button>
+                <button class="filter-btn" data-filter="technical">Technical</button>
+                <button class="filter-btn" data-filter="cultural">Cultural</button>
+                <button class="filter-btn" data-filter="sports">Sports</button>
+            </div>
+            <div class="events-grid" id="events-container">
+                <!-- Event Cards will be dynamically inserted here by JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="section about-section no-print">
+        <div class="container">
+            <h2 class="section-title">About Event Registration</h2>
+            <div class="about-content">
+                <div class="about-text glass-card">
+                    <h3>Mission Statement</h3>
+                    <p>At GM University, we believe learning goes beyond the classroom. Event Registration is designed to be the central hub for discovering and participating in extracurricular activities that shape well-rounded professionals.</p>
+                    <h3>Benefits of Participating</h3>
+                    <ul>
+                        <li><i class="fa-solid fa-check"></i> Skill development through hands-on workshops</li>
+                        <li><i class="fa-solid fa-check"></i> Networking with industry experts and peers</li>
+                        <li><i class="fa-solid fa-check"></i> Showcasing talents in cultural and technical fests</li>
+                        <li><i class="fa-solid fa-check"></i> Building a strong resume with participation certificates</li>
+                    </ul>
+                </div>
+                <div class="about-image glass-card">
+                    <div class="placeholder-illustration">
+                        <i class="fa-solid fa-people-group fa-5x"></i>
+                        <p>Empowering Students</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="section contact-section no-print">
+        <div class="container">
+            <h2 class="section-title">Get In Touch</h2>
+            <div class="contact-grid">
+                <div class="contact-info glass-card">
+                    <h3>Contact Information</h3>
+                    <p><i class="fa-solid fa-building-columns"></i> GM University</p>
+                    <p><i class="fa-solid fa-user-tie"></i> Event Coordinator</p>
+                    <p><i class="fa-solid fa-envelope"></i> events@gmuniversity.edu</p>
+                    <p><i class="fa-solid fa-phone"></i> +91 98765 43210</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fa-brands fa-facebook"></i></a>
+                        <a href="#"><i class="fa-brands fa-twitter"></i></a>
+                        <a href="#"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="#"><i class="fa-brands fa-linkedin"></i></a>
+                    </div>
+                </div>
+                <div class="contact-form glass-card">
+                    <form id="query-form" onsubmit="event.preventDefault(); alert('Message Sent!');">
+                        <div class="input-group">
+                            <input type="text" placeholder="Your Name" required>
+                        </div>
+                        <div class="input-group">
+                            <input type="email" placeholder="Your Email" required>
+                        </div>
+                        <div class="input-group">
+                            <textarea rows="4" placeholder="Your Message" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Send Message</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="no-print">
+        <p>&copy; 2026 Event Registration - GM University. All rights reserved.</p>
+    </footer>
+
+    <!-- Back to top -->
+    <button id="back-to-top" aria-label="Back to top" class="no-print">
+        <i class="fa-solid fa-arrow-up"></i>
+    </button>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="no-print"></div>
+
+    <!-- ===================================== -->
+    <!-- MODALS SECTION -->
+    <!-- ===================================== -->
+
+    <!-- 1. Event Details Modal -->
+    <div id="event-modal" class="modal-overlay hidden no-print">
+        <div class="modal-content solid-card">
+            <button id="close-event-modal" class="close-btn"><i class="fa-solid fa-xmark"></i></button>
+            <div class="modal-body">
+                <span class="event-category" id="modal-category">Technical</span>
+                <h2 id="modal-title">Event Title</h2>
+                <div class="modal-meta">
+                    <p><i class="fa-regular fa-calendar"></i> <span id="modal-date"></span></p>
+                    <p><i class="fa-regular fa-clock"></i> <span id="modal-time"></span></p>
+                    <p><i class="fa-solid fa-location-dot"></i> <span id="modal-venue"></span></p>
+                </div>
+                <h3>Description</h3>
+                <p id="modal-desc" style="font-size: 1.2rem; line-height: 1.8;">Full description goes here.</p>
+                <h3>Eligibility</h3>
+                <p id="modal-eligibility">All students</p>
+                <h3>Coordinator Info</h3>
+                <p id="modal-coordinator">Coordinator Name</p>
+                
+                <button id="modal-register-btn" class="btn btn-primary full-width-btn" style="margin-top: 30px;">Register for this Event</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Registration Form Modal (Solid White, No Glassmorphism) -->
+    <div id="register-modal" class="modal-overlay hidden no-print">
+        <div class="modal-content solid-card form-container">
+            <button id="close-register-modal" class="close-btn"><i class="fa-solid fa-xmark"></i></button>
+            <h2 class="section-title" style="font-size: 2rem; margin-bottom: 20px; margin-top: 10px;">Event Registration</h2>
+            <form id="registration-form" novalidate>
+                
+                <div class="form-grid">
+                    <div class="input-group full-width">
+                        <label>Selected Event</label>
+                        <input type="text" id="prefill-eventName" readonly class="readonly-input">
+                        <input type="hidden" id="prefill-eventId">
+                    </div>
+                    <div class="input-group">
+                        <label>Event Date</label>
+                        <input type="text" id="prefill-eventDate" readonly class="readonly-input">
+                    </div>
+                    <div class="input-group">
+                        <label>Event Category</label>
+                        <input type="text" id="prefill-eventCategory" readonly class="readonly-input">
+                    </div>
+                </div>
+
+                <!-- Dynamic Team Registration Banner -->
+                <div id="team-banner" class="hidden" style="background: rgba(91,88,255,0.1); padding: 15px; border-radius: 8px; margin: 20px 0; border: 1px solid var(--accent-color);">
+                    <h4 style="color: var(--accent-color); margin-bottom: 5px;"><i class="fa-solid fa-users"></i> Team Registration Enabled</h4>
+                    <p style="font-size: 0.9rem;">You can add up to 3 additional members to your team (Max 4 members total).</p>
+                </div>
+                
+                <div id="members-container">
+                    <!-- Member 1 (Team Leader) -->
+                    <div class="member-block" data-index="1">
+                        <h3 class="member-title">Member 1 (Team Leader)</h3>
+                        <div class="form-grid">
+                            <div class="input-group">
+                                <label for="m1-fullName">Full Name *</label>
+                                <input type="text" id="m1-fullName" required placeholder="John Doe">
+                                <span class="error-msg" id="m1-fullName-error"></span>
+                            </div>
+                            <div class="input-group">
+                                <label for="m1-usn">USN/Student ID *</label>
+                                <input type="text" id="m1-usn" required placeholder="1GM23CS001">
+                                <span class="error-msg" id="m1-usn-error"></span>
+                            </div>
+                            <div class="input-group">
+                                <label for="m1-email">Email Address *</label>
+                                <input type="email" id="m1-email" required placeholder="john@example.com">
+                                <span class="error-msg" id="m1-email-error"></span>
+                            </div>
+                            <div class="input-group">
+                                <label for="m1-mobile">Mobile Number *</label>
+                                <input type="tel" id="m1-mobile" required pattern="[0-9]{10}" placeholder="9876543210">
+                                <span class="error-msg" id="m1-mobile-error"></span>
+                            </div>
+                            <div class="input-group">
+                                <label for="m1-department">Department *</label>
+                                <select id="m1-department" required>
+                                    <option value="" disabled selected>Select Department</option>
+                                    <option value="Computer Science">Computer Science</option>
+                                    <option value="Information Science">Information Science</option>
+                                    <option value="Electronics">Electronics</option>
+                                    <option value="Mechanical">Mechanical</option>
+                                    <option value="Civil">Civil</option>
+                                </select>
+                                <span class="error-msg" id="m1-department-error"></span>
+                            </div>
+                            <div class="input-group">
+                                <label for="m1-semester">Semester *</label>
+                                <select id="m1-semester" required>
+                                    <option value="" disabled selected>Select Semester</option>
+                                    <option value="1">1</option>
+                                    <option value="2">2</option>
+                                    <option value="3">3</option>
+                                    <option value="4">4</option>
+                                    <option value="5">5</option>
+                                    <option value="6">6</option>
+                                    <option value="7">7</option>
+                                    <option value="8">8</option>
+                                </select>
+                                <span class="error-msg" id="m1-semester-error"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="add-member-wrapper" class="hidden text-center" style="margin-top: 15px; margin-bottom: 25px;">
+                    <button type="button" id="add-member-btn" class="btn btn-outline"><i class="fa-solid fa-plus"></i> Add Member</button>
+                    <p id="team-max-msg" class="hidden error-msg" style="margin-top: 10px;">Maximum team size reached (4 members)</p>
+                </div>
+
+                <div class="input-group full-width" style="margin-top: 20px;">
+                    <label for="comments">Additional Comments</label>
+                    <textarea id="comments" rows="3" placeholder="Any queries or special requirements?"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary submit-btn" style="margin-top: 20px;">
+                    <span>Submit Registration</span>
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3. Success Modal -->
+    <div id="success-modal" class="modal-overlay hidden no-print">
+        <div class="modal-content solid-card success-modal-content">
+            <button id="close-success-modal" class="close-btn"><i class="fa-solid fa-xmark"></i></button>
+            <i class="fa-solid fa-circle-check success-icon" style="font-size: 5rem; color: var(--success-color); margin-bottom: 20px;"></i>
+            <h2 style="font-size: 2rem; margin-bottom: 10px;">Registration Successful!</h2>
+            <p style="font-size: 1.2rem; margin-bottom: 30px;">Your Registration ID: <strong id="success-reg-id" style="color: var(--accent-color);"></strong></p>
+            
+            <button id="download-slip-btn" class="btn btn-primary full-width-btn" style="margin-bottom: 15px;">
+                <i class="fa-solid fa-download"></i> Download Registration Slip
+            </button>
+            <button id="close-success-btn" class="btn btn-outline full-width-btn">Close</button>
+        </div>
+    </div>
+
+    <!-- Printable Area (Hidden normally, shown only on print) -->
+    <div id="print-area" class="print-slip hidden">
+        <!-- Will be dynamically populated by JS -->
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
