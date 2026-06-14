@@ -480,6 +480,57 @@ header {
     color: var(--text-secondary);
 }
 
+/* Registrations Section */
+.registrations-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 30px;
+}
+
+.registration-card {
+    padding: 25px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.registration-card h3 {
+    color: var(--accent-color);
+    font-size: 1.3rem;
+}
+
+.registration-details {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 1rem;
+    color: var(--text-primary);
+}
+
+.registration-details span {
+    background: rgba(0,0,0,0.03);
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(0,0,0,0.05);
+}
+
+body.dark-mode .registration-details span {
+    background: rgba(255,255,255,0.03);
+    border-color: rgba(255,255,255,0.05);
+}
+
+.registration-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.registration-actions .btn {
+    flex: 1;
+    font-size: 0.9rem;
+    padding: 10px;
+}
+
 /* Modals Overlay */
 .modal-overlay {
     position: fixed;

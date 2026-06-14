@@ -18,11 +18,21 @@ const closeSuccessModalBtn = document.getElementById('close-success-modal');
 const closeSuccessBtn = document.getElementById('close-success-btn');
 const downloadSlipBtn = document.getElementById('download-slip-btn');
 
+const deleteModal = document.getElementById('delete-modal');
+const closeDeleteModalBtn = document.getElementById('close-delete-modal');
+const cancelDeleteBtn = document.getElementById('cancel-delete-btn');
+const confirmDeleteBtn = document.getElementById('confirm-delete-btn');
+const cancelRegBtn = document.getElementById('cancel-reg-btn');
+const submitRegText = document.getElementById('submit-reg-text');
+
+let regIdToDelete = null;
+
 // Form Prefill Elements
 const prefillEventName = document.getElementById('prefill-eventName');
 const prefillEventDate = document.getElementById('prefill-eventDate');
 const prefillEventCategory = document.getElementById('prefill-eventCategory');
 const prefillEventId = document.getElementById('prefill-eventId');
+const editRegIdInput = document.getElementById('edit-reg-id');
 
 // Team Elements
 const teamBanner = document.getElementById('team-banner');
@@ -69,6 +79,8 @@ function resetTeamForm() {
     // Clear member 1 fields
     const m1Inputs = document.querySelectorAll('.member-block[data-index="1"] input, .member-block[data-index="1"] select');
     m1Inputs.forEach(i => i.value = '');
+    
+    editRegIdInput.value = '';
 }
 
 addMemberBtn.addEventListener('click', () => {
@@ -187,6 +199,7 @@ window.addEventListener('load', () => {
     renderEvents('all');
     updateDynamicStats();
     startCountdown();
+    renderMyRegistrations();
     
     // Initialize Database format if not exists
     if (!localStorage.getItem('database.json')) {
@@ -294,6 +307,7 @@ function closeAllModals() {
     eventModal.classList.add('hidden');
     registerModal.classList.add('hidden');
     successModal.classList.add('hidden');
+    if(deleteModal) deleteModal.classList.add('hidden');
     document.body.style.overflow = 'auto';
 }
 
@@ -346,10 +360,13 @@ modalRegisterBtn.addEventListener('click', () => {
         addMemberWrapper.classList.add('hidden');
     }
 
+    if(submitRegText) submitRegText.innerText = 'Submit Registration';
+
     registerModal.classList.remove('hidden');
     document.body.style.overflow = 'hidden';
 });
 
+if(cancelRegBtn) cancelRegBtn.addEventListener('click', closeAllModals);
 closeRegisterModalBtn.addEventListener('click', closeAllModals);
 registerModal.addEventListener('click', (e) => {
     if(e.target === registerModal) closeAllModals();
@@ -361,6 +378,32 @@ closeSuccessBtn.addEventListener('click', closeAllModals);
 successModal.addEventListener('click', (e) => {
     if(e.target === successModal) closeAllModals();
 });
+
+// 4. Delete Modal
+if(closeDeleteModalBtn) closeDeleteModalBtn.addEventListener('click', closeAllModals);
+if(cancelDeleteBtn) cancelDeleteBtn.addEventListener('click', closeAllModals);
+if(deleteModal) {
+    deleteModal.addEventListener('click', (e) => {
+        if(e.target === deleteModal) closeAllModals();
+    });
+}
+if(confirmDeleteBtn) {
+    confirmDeleteBtn.addEventListener('click', () => {
+        if(!regIdToDelete) return;
+        let db;
+        try {
+            db = JSON.parse(localStorage.getItem('database.json')) || { registrations: [] };
+        } catch(e) { return; }
+        
+        db.registrations = db.registrations.filter(r => r.registrationId !== regIdToDelete);
+        localStorage.setItem('database.json', JSON.stringify(db));
+        
+        showToast('Registration deleted successfully!', 'success');
+        renderMyRegistrations();
+        closeAllModals();
+        regIdToDelete = null;
+    });
+}
 
 // --- Toast Notifications ---
 function showToast(message, type = 'success') {
@@ -379,6 +422,174 @@ function showToast(message, type = 'success') {
     }, 4000);
 }
 
+// --- My Registrations Logic ---
+function renderMyRegistrations() {
+    const container = document.getElementById('registrations-container');
+    const noMsg = document.getElementById('no-registrations-msg');
+    
+    let db;
+    try {
+        db = JSON.parse(localStorage.getItem('database.json')) || { registrations: [] };
+    } catch(e) {
+        db = { registrations: [] };
+    }
+    
+    if(db.registrations.length === 0) {
+        noMsg.style.display = 'block';
+        container.innerHTML = '';
+        return;
+    }
+    
+    noMsg.style.display = 'none';
+    container.innerHTML = '';
+    
+    // Sort by newest first
+    const sortedRegs = [...db.registrations].reverse();
+    
+    sortedRegs.forEach(reg => {
+        const teamSize = reg.teamMembers ? reg.teamMembers.length : 1;
+        const card = document.createElement('div');
+        card.className = 'registration-card glass-card';
+        card.innerHTML = `
+            <h3>${reg.eventName}</h3>
+            <div class="registration-details">
+                <span><strong>ID:</strong> ${reg.registrationId}</span>
+                <span><strong>Date:</strong> ${reg.eventDate}</span>
+                <span><strong>Members:</strong> ${teamSize}</span>
+                <span><strong>Status:</strong> ${reg.status || 'Confirmed'}</span>
+            </div>
+            <div class="registration-actions">
+                <button class="btn btn-outline" onclick="editRegistration('${reg.registrationId}')"><i class="fa-solid fa-pen"></i> Edit</button>
+                <button class="btn btn-primary" onclick="downloadHistoricalSlip('${reg.registrationId}')"><i class="fa-solid fa-download"></i> Slip</button>
+                <button class="btn btn-danger" onclick="deleteRegistration('${reg.registrationId}')" style="background: var(--error-color); color: white; border: none;"><i class="fa-solid fa-trash"></i> Delete</button>
+            </div>
+        `;
+        container.appendChild(card);
+    });
+}
+
+window.downloadHistoricalSlip = function(regId) {
+    let db;
+    try {
+        db = JSON.parse(localStorage.getItem('database.json')) || { registrations: [] };
+    } catch(e) { return; }
+    
+    const reg = db.registrations.find(r => r.registrationId === regId);
+    if(!reg) return;
+    
+    const printArea = document.getElementById('print-area');
+    let printHTML = `
+        <h1 class="print-only-title">EVENT REGISTRATION</h1>
+        <div class="slip-details">
+            <p><strong>Registration ID:</strong> ${reg.registrationId}</p>
+            <p><strong>Event Name:</strong> ${reg.eventName}</p>
+            <p><strong>Event Date:</strong> ${reg.eventDate}</p>
+            <p><strong>Registration Date:</strong> ${new Date(reg.registrationTimestamp).toLocaleString()}</p>
+            <p><strong>Status:</strong> ${reg.status}</p>
+            <p class="print-footer">-----------------</p>
+        </div>
+        <div class="slip-members" style="margin-top: 30px;">
+    `;
+
+    // Backward compatibility for old records
+    const membersList = reg.teamMembers || [{
+        fullName: reg.fullName || 'N/A',
+        usn: reg.usn || 'N/A',
+        email: reg.email || 'N/A',
+        mobile: reg.mobile || 'N/A',
+        department: reg.department || 'N/A',
+        semester: reg.semester || 'N/A'
+    }];
+
+    membersList.forEach((member, idx) => {
+        printHTML += `
+            <div style="margin-bottom: 20px;">
+                <h3>${idx === 0 ? 'Team Leader' : `Additional Member ${idx}`}</h3>
+                <p><strong>Name:</strong> ${member.fullName}</p>
+                <p><strong>USN:</strong> ${member.usn}</p>
+                <p><strong>Email:</strong> ${member.email}</p>
+                <p><strong>Mobile:</strong> ${member.mobile}</p>
+                <p><strong>Department:</strong> ${member.department} (Sem ${member.semester})</p>
+            </div>
+        `;
+    });
+    
+    printHTML += `</div>`;
+    printArea.innerHTML = printHTML;
+    
+    window.print();
+}
+
+window.editRegistration = function(regId) {
+    let db;
+    try {
+        db = JSON.parse(localStorage.getItem('database.json')) || { registrations: [] };
+    } catch(e) { return; }
+    
+    const reg = db.registrations.find(r => r.registrationId === regId);
+    if(!reg) return;
+    
+    const event = eventsData.find(e => e.name === reg.eventName);
+    if(!event) return;
+    
+    // Reset Team completely
+    resetTeamForm();
+    
+    editRegIdInput.value = reg.registrationId;
+    
+    prefillEventName.value = event.name;
+    prefillEventDate.value = event.date;
+    prefillEventCategory.value = event.category;
+    prefillEventId.value = event.id;
+    
+    if(event.isTeamEvent) {
+        teamBanner.classList.remove('hidden');
+        addMemberWrapper.classList.remove('hidden');
+    } else {
+        teamBanner.classList.add('hidden');
+        addMemberWrapper.classList.add('hidden');
+    }
+    
+    if(submitRegText) submitRegText.innerText = 'Save Changes';
+    
+    // Backward compatibility for old records
+    const membersList = reg.teamMembers || [{
+        fullName: reg.fullName || '',
+        usn: reg.usn || '',
+        email: reg.email || '',
+        mobile: reg.mobile || '',
+        department: reg.department || '',
+        semester: reg.semester || ''
+    }];
+    
+    // Populate members
+    membersList.forEach((member, idx) => {
+        if(idx > 0) {
+            document.getElementById('add-member-btn').click();
+        }
+        const mId = idx + 1;
+        document.getElementById(`m${mId}-fullName`).value = member.fullName;
+        document.getElementById(`m${mId}-usn`).value = member.usn;
+        document.getElementById(`m${mId}-email`).value = member.email;
+        document.getElementById(`m${mId}-mobile`).value = member.mobile;
+        document.getElementById(`m${mId}-department`).value = member.department;
+        document.getElementById(`m${mId}-semester`).value = member.semester;
+    });
+    
+    updateProgress();
+    
+    closeAllModals();
+    registerModal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+}
+
+window.deleteRegistration = function(regId) {
+    regIdToDelete = regId;
+    closeAllModals();
+    deleteModal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+}
+
 // --- Form Validation & Submission ---
 const form = document.getElementById('registration-form');
 const progressBar = document.getElementById('form-progress');
@@ -392,7 +603,7 @@ function updateProgress() {
         if (input.value.trim() !== '') filled++;
     });
     const percentage = (filled / requiredInputs.length) * 100;
-    progressBar.style.width = `${percentage}%`;
+    if(progressBar) progressBar.style.width = `${percentage}%`;
 }
 
 form.addEventListener('input', updateProgress);
@@ -470,76 +681,100 @@ form.addEventListener('submit', (e) => {
     if (isValid) {
         isSubmitting = true;
         
-        const regId = 'EVT' + Math.floor(1000 + Math.random() * 9000);
-        const timestamp = new Date().toISOString();
-        
-        const registrationData = {
-            registrationId: regId,
-            eventName: eventData.name,
-            eventDate: eventData.date,
-            registrationTimestamp: timestamp,
-            status: 'Confirmed',
-            teamMembers: teamMembers
-        };
-
-        // Save to LocalStorage
-        let db;
         try {
-            db = JSON.parse(localStorage.getItem('database.json')) || { registrations: [] };
-        } catch(e) {
-            db = { registrations: [] };
-        }
+            let db;
+            try {
+                db = JSON.parse(localStorage.getItem('database.json')) || { registrations: [] };
+            } catch(e) {
+                db = { registrations: [] };
+            }
         
-        db.registrations.push(registrationData);
-        localStorage.setItem('database.json', JSON.stringify(db));
-        
-        // Setup Printable Data
-        const printArea = document.getElementById('print-area');
-        let printHTML = `
-            <h1 class="print-only-title">EVENT REGISTRATION</h1>
-            <div class="slip-details">
-                <p><strong>Registration ID:</strong> ${registrationData.registrationId}</p>
-                <p><strong>Event Name:</strong> ${registrationData.eventName}</p>
-                <p><strong>Event Date:</strong> ${registrationData.eventDate}</p>
-                <p><strong>Registration Date:</strong> ${new Date(timestamp).toLocaleString()}</p>
-                <p><strong>Status:</strong> Confirmed</p>
-                <p class="print-footer">-----------------</p>
-            </div>
-            <div class="slip-members" style="margin-top: 30px;">
-        `;
-
-        registrationData.teamMembers.forEach((member, idx) => {
-            printHTML += `
-                <div style="margin-bottom: 20px;">
-                    <h3>${idx === 0 ? 'Team Leader' : `Additional Member ${idx}`}</h3>
-                    <p><strong>Name:</strong> ${member.fullName}</p>
-                    <p><strong>USN:</strong> ${member.usn}</p>
-                    <p><strong>Email:</strong> ${member.email}</p>
-                    <p><strong>Mobile:</strong> ${member.mobile}</p>
-                    <p><strong>Department:</strong> ${member.department} (Sem ${member.semester})</p>
+            const existingRegId = editRegIdInput.value;
+            let regId = existingRegId;
+            const timestamp = new Date().toISOString();
+            
+            if(existingRegId) {
+                // Update existing registration
+                const index = db.registrations.findIndex(r => r.registrationId === existingRegId);
+                if(index !== -1) {
+                    db.registrations[index].teamMembers = teamMembers;
+                }
+            } else {
+                // Create new registration
+                regId = 'EVT' + Math.floor(1000 + Math.random() * 9000);
+                const registrationData = {
+                    registrationId: regId,
+                    eventName: eventData.name,
+                    eventDate: eventData.date,
+                    registrationTimestamp: timestamp,
+                    status: 'Confirmed',
+                    teamMembers: teamMembers
+                };
+                db.registrations.push(registrationData);
+            }
+            
+            localStorage.setItem('database.json', JSON.stringify(db));
+            
+            // Re-render user dashboard
+            renderMyRegistrations();
+            
+            // Setup Printable Data
+            const printArea = document.getElementById('print-area');
+            let printHTML = `
+                <h1 class="print-only-title">EVENT REGISTRATION</h1>
+                <div class="slip-details">
+                    <p><strong>Registration ID:</strong> ${regId}</p>
+                    <p><strong>Event Name:</strong> ${eventData.name}</p>
+                    <p><strong>Event Date:</strong> ${eventData.date}</p>
+                    <p><strong>Registration Date:</strong> ${new Date(timestamp).toLocaleString()}</p>
+                    <p><strong>Status:</strong> Confirmed</p>
+                    <p class="print-footer">-----------------</p>
                 </div>
+                <div class="slip-members" style="margin-top: 30px;">
             `;
-        });
-        
-        printHTML += `</div>`;
-        printArea.innerHTML = printHTML;
 
-        // Reset
-        form.reset();
-        progressBar.style.width = '0%';
-        closeAllModals();
+            teamMembers.forEach((member, idx) => {
+                printHTML += `
+                    <div style="margin-bottom: 20px;">
+                        <h3>${idx === 0 ? 'Team Leader' : `Additional Member ${idx}`}</h3>
+                        <p><strong>Name:</strong> ${member.fullName}</p>
+                        <p><strong>USN:</strong> ${member.usn}</p>
+                        <p><strong>Email:</strong> ${member.email}</p>
+                        <p><strong>Mobile:</strong> ${member.mobile}</p>
+                        <p><strong>Department:</strong> ${member.department} (Sem ${member.semester})</p>
+                    </div>
+                `;
+            });
+            
+            printHTML += `</div>`;
+            printArea.innerHTML = printHTML;
 
-        // Show Success
-        document.getElementById('success-reg-id').innerText = regId;
-        successModal.classList.remove('hidden');
-        
-        isSubmitting = false;
+            // Reset
+            form.reset();
+            if(progressBar) progressBar.style.width = '0%';
+            closeAllModals();
+
+            // Show Success if new, or Toast if update
+            if(existingRegId) {
+                showToast('Registration updated successfully!', 'success');
+            } else {
+                document.getElementById('success-reg-id').innerText = regId;
+                successModal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            }
+        } catch(e) {
+            console.error('Submission error:', e);
+            showToast('An error occurred. Please try again.', 'error');
+        } finally {
+            isSubmitting = false;
+        }
     } else {
         showToast('Please fix the errors in the form.', 'error');
+        isSubmitting = false;
     }
 });
 
-// Download Slip
+// Download Slip from Success Modal (using whatever is currently in #print-area)
 downloadSlipBtn.addEventListener('click', () => {
     window.print();
 });
